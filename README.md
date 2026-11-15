@@ -172,6 +172,14 @@ php backend/tests/features_test.php
 
 https://github.com/NimmraTariq/0146_IndoFriendly
 
+## Weekly Progress
+
+Below is the weekly development timeline of **IndoFriendly**, reconstructed directly from the Git commit history:
+
+### 📅 Week 1 (9 Nov – 15 Nov 2026)
+- **Application Entry Point & Dependency Container** (`229d5d0`, `954b194`): Created the custom `IndoFriendlyApp` Application class, registered it in `AndroidManifest.xml`, and introduced `AppContainer` as the centralized manual dependency container for networking, session management, and repositories without heavy DI frameworks.
+- **API Error Handling & Base URL Configuration** (`c026180`, `3e0de03`): Implemented the `ApiResult` sealed class (`Success` / `Error`) alongside `safeApiCall` to parse standardized backend JSON envelopes (`success`, `message`, `data`, `errors`) and field-level validation errors (`422`), and created `ApiConfig` to configure the local XAMPP REST API base URL (`10.0.2.2` for emulator and LAN IP for physical devices).
+
 ## Screenshots
 
 Register
