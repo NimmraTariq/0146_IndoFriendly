@@ -180,6 +180,12 @@ Below is the weekly development timeline of **IndoFriendly**, reconstructed dire
 - **Application Entry Point & Dependency Container** (`229d5d0`, `954b194`): Created the custom `IndoFriendlyApp` Application class, registered it in `AndroidManifest.xml`, and introduced `AppContainer` as the centralized manual dependency container for networking, session management, and repositories without heavy DI frameworks.
 - **API Error Handling & Base URL Configuration** (`c026180`, `3e0de03`): Implemented the `ApiResult` sealed class (`Success` / `Error`) alongside `safeApiCall` to parse standardized backend JSON envelopes (`success`, `message`, `data`, `errors`) and field-level validation errors (`422`), and created `ApiConfig` to configure the local XAMPP REST API base URL (`10.0.2.2` for emulator and LAN IP for physical devices).
 
+### 📅 Week 2 (16 Nov – 22 Nov 2026)
+- **Project Initialization & Core Dependencies** (`4a0ae92`, `2fd96f4`, `7e8ac00`, `8d487a5`): Set up the Android project with Kotlin, Jetpack Compose, and Material 3; added Navigation Compose, ViewModel Compose, Retrofit, Gson, and OkHttp dependencies; configured the `INTERNET` permission and application label in `AndroidManifest.xml`; and stopped tracking IDE-specific `.idea` workspace files in Git.
+- **Authentication Data Models & Navigation Setup** (`8df38bf`, `3da316c`): Defined the initial authentication UI models (`LoginUiState`, `RegisterUiState`, `UserRole`) and established the Navigation Compose `Screen` route definitions and `AppNavHost` structure for transitioning between authentication screens.
+- **MVVM Form State & Auth Screens** (`dd8e2f4`, `094fa99`, `8eba0f6`): Implemented `AuthViewModel` using `StateFlow` for reactive form state management and client-side validation, and built the Material 3 `LoginScreen` and `RegisterScreen` composables with password visibility toggles and inline validation feedback.
+- **Initial Project Documentation** (`a75d507`): Created the initial `README.md` outlining the IndoFriendly project scope, technology stack, layered MVVM architecture, and Week 1 milestone summary.
+
 ## Screenshots
 
 Register
