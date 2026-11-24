@@ -30,3 +30,11 @@ Kotlin, Jetpack Compose, MVVM, Navigation Compose, Retrofit, MySQL (backend)
 - Added AuthViewModel to hold form state and validation
 - Set up Navigation Compose between login and register
 - Added the app theme and Compose previews for both screens
+
+
+## Screenshots
+Register
+![register.jpg](screenshots/register.jpg)
+
+Login
+![login.jpg](screenshots/login.jpg)
