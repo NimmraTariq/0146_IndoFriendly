@@ -186,6 +186,10 @@ Below is the weekly development timeline of **IndoFriendly**, reconstructed dire
 - **MVVM Form State & Auth Screens** (`dd8e2f4`, `094fa99`, `8eba0f6`): Implemented `AuthViewModel` using `StateFlow` for reactive form state management and client-side validation, and built the Material 3 `LoginScreen` and `RegisterScreen` composables with password visibility toggles and inline validation feedback.
 - **Initial Project Documentation** (`a75d507`): Created the initial `README.md` outlining the IndoFriendly project scope, technology stack, layered MVVM architecture, and Week 1 milestone summary.
 
+### 📅 Week 3 (23 Nov – 29 Nov 2026)
+- **UI Preview Screenshots** (`e6f35b4`): Captured and added visual screenshots of the Register (`screenshots/register.jpg`) and Login (`screenshots/login.jpg`) Jetpack Compose screens to `README.md` to document early UI progress.
+- **SRS v0.2 Scope & Documentation Alignment** (`83d6b5d`): Reviewed and updated `README.md` to align the feature checklist, role definitions (`STUDENT` and `ADMIN`), architectural constraints (no Room/local SQLite, server-side Gemini API only), and security requirements with IndoFriendly SRS v0.2.
+
 ## Screenshots
 
 Register
