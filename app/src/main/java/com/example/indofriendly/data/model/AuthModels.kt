@@ -1,10 +1,12 @@
+
 package com.example.indofriendly.data.model
 
 data class User(
     val id: Int,
-    val fullName: String,
+    val name: String,
     val email: String,
-    val role: String
+    val role: String,
+    val homeCountry: String? = null
 )
 
 data class LoginRequest(
@@ -13,10 +15,10 @@ data class LoginRequest(
 )
 
 data class RegisterRequest(
-    val fullName: String,
+    val name: String,
     val email: String,
     val password: String,
-    val role: String
+    val homeCountry: String
 )
 
 data class AuthResponse(
