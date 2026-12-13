@@ -194,6 +194,11 @@ Below is the weekly development timeline of **IndoFriendly**, reconstructed dire
 - **Authentication Model Refactoring** (`12597c0`): Refactored `AuthModels.kt` to match the SRS v0.2 data dictionary fields and prepare clean state structures for upcoming API request/response integration.
 - **Form Validation Hardening** (`b90815c`): Strengthened client-side validation logic in `Validators.kt` and `AuthViewModel` for full name length, email format, password complexity (minimum 8 characters with letters and digits), and confirmation matching, ensuring clear field-level error messages before submission.
 
+### 📅 Week 5 (7 Dec – 13 Dec 2026)
+- **Platform Compatibility & Local Network Config** (`8feb1b9`): Set `minSdk = 26` (Android 8.0+) in `app/build.gradle.kts` per `NFR-017`, and configured `network_security_config.xml` to permit local HTTP cleartext traffic strictly for connecting to the local XAMPP backend over LAN or `10.0.2.2`.
+- **Strict SRS Registration Compliance** (`a03e46e`): Removed the unsupported local-student registration role in accordance with SRS Section 6.9, enforced `STUDENT`-only public registration (`FR-001`, `FR-007`), and added the required `home_country` (2–80 characters) field and validation rules to `RegisterScreen` and `AuthViewModel`.
+- **MySQL Database Schema & Fixed Category Seed** (`097dccc`): Authored `backend/database/schema.sql` using `utf8mb4` with all five interconnected tables (`users`, `auth_tokens`, `categories`, `places`, `ai_explanations`), foreign keys (`ON DELETE RESTRICT` / `ON DELETE CASCADE`), and query indexes, plus `backend/database/seed.sql` for the five predefined Local Guide categories (`Budget Groceries`, `Imported Groceries`, `Cultural Clothing (Buy)`, `Cultural Clothing (Rent)`, and `Restaurants`).
+
 ## Screenshots
 
 Register
