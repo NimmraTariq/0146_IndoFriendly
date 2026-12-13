@@ -2,21 +2,17 @@ package com.example.indofriendly.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -24,7 +20,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -52,6 +47,10 @@ fun RegisterScreen(
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold
         )
+        Text(
+            text = "For international students",
+            style = MaterialTheme.typography.bodyMedium
+        )
         Spacer(Modifier.height(24.dp))
 
         OutlinedTextField(
@@ -73,6 +72,17 @@ fun RegisterScreen(
             isError = state.emailError != null,
             supportingText = { state.emailError?.let { Text(it) } },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(8.dp))
+
+        OutlinedTextField(
+            value = state.homeCountry,
+            onValueChange = viewModel::onHomeCountryChange,
+            label = { Text("Home country") },
+            singleLine = true,
+            isError = state.homeCountryError != null,
+            supportingText = { state.homeCountryError?.let { Text(it) } },
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(8.dp))
@@ -103,15 +113,6 @@ fun RegisterScreen(
         )
         Spacer(Modifier.height(16.dp))
 
-        Text(
-            text = "I am a:",
-            style = MaterialTheme.typography.titleSmall,
-            modifier = Modifier.align(Alignment.Start)
-        )
-        RoleOption("International student", "international", state.role, viewModel::onRoleChange)
-        RoleOption("Local student (buddy)", "local", state.role, viewModel::onRoleChange)
-        Spacer(Modifier.height(16.dp))
-
         Button(
             onClick = viewModel::submitRegister,
             modifier = Modifier.fillMaxWidth()
@@ -128,29 +129,5 @@ fun RegisterScreen(
         TextButton(onClick = onNavigateToLogin) {
             Text("Already have an account? Log in")
         }
-    }
-}
-
-@Composable
-private fun RoleOption(
-    label: String,
-    value: String,
-    selected: String,
-    onSelect: (String) -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .selectable(
-                selected = selected == value,
-                onClick = { onSelect(value) },
-                role = Role.RadioButton
-            )
-            .padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        RadioButton(selected = selected == value, onClick = null)
-        Spacer(Modifier.width(8.dp))
-        Text(label)
     }
 }
