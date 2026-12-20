@@ -199,6 +199,11 @@ Below is the weekly development timeline of **IndoFriendly**, reconstructed dire
 - **Strict SRS Registration Compliance** (`a03e46e`): Removed the unsupported local-student registration role in accordance with SRS Section 6.9, enforced `STUDENT`-only public registration (`FR-001`, `FR-007`), and added the required `home_country` (2–80 characters) field and validation rules to `RegisterScreen` and `AuthViewModel`.
 - **MySQL Database Schema & Fixed Category Seed** (`097dccc`): Authored `backend/database/schema.sql` using `utf8mb4` with all five interconnected tables (`users`, `auth_tokens`, `categories`, `places`, `ai_explanations`), foreign keys (`ON DELETE RESTRICT` / `ON DELETE CASCADE`), and query indexes, plus `backend/database/seed.sql` for the five predefined Local Guide categories (`Budget Groceries`, `Imported Groceries`, `Cultural Clothing (Buy)`, `Cultural Clothing (Rent)`, and `Restaurants`).
 
+### 📅 Week 6 (14 Dec – 20 Dec 2026)
+- **Core Backend Utilities & JWT Support** (`96bfeb5`): Built the foundational PHP REST API infrastructure under `backend/src/`, including `ApiException` for standardized HTTP error responses, `Database` for PDO prepared-statement connections (`NFR-006`), `Jwt` for HS256 token signing and verification (`NFR-005`), and `Request` for parsing JSON bodies, query parameters, and headers.
+- **Bearer Authentication Guard & Health Endpoint** (`874a45c`): Implemented `Auth` middleware helpers (`Auth::user`, `Auth::requireRole`) to enforce `401` token validation and `403` role-based access control (`FR-008`, `FR-009`), and added `HealthController` (`GET /api/v1/health`) for verifying backend service availability.
+- **Front Controller, Router & Apache Rewrite Config** (`85b8d50`): Built the `App` REST router, `backend/public/index.php` front controller with uniform JSON envelope formatting (`success`, `message`, `data`, `errors`), and `backend/public/.htaccess` to enable clean URL routing and preserve the `Authorization` header on XAMPP Apache.
+
 ## Screenshots
 
 Register
