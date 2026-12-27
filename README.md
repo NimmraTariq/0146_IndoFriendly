@@ -204,6 +204,11 @@ Below is the weekly development timeline of **IndoFriendly**, reconstructed dire
 - **Bearer Authentication Guard & Health Endpoint** (`874a45c`): Implemented `Auth` middleware helpers (`Auth::user`, `Auth::requireRole`) to enforce `401` token validation and `403` role-based access control (`FR-008`, `FR-009`), and added `HealthController` (`GET /api/v1/health`) for verifying backend service availability.
 - **Front Controller, Router & Apache Rewrite Config** (`85b8d50`): Built the `App` REST router, `backend/public/index.php` front controller with uniform JSON envelope formatting (`success`, `message`, `data`, `errors`), and `backend/public/.htaccess` to enable clean URL routing and preserve the `Authorization` header on XAMPP Apache.
 
+### 📅 Week 7 (21 Dec – 27 Dec 2026)
+- **Authentication, Profile Endpoints & Admin Seed Script** (`d396d86`): Extended `Request` and `App` with numeric `{id}` path-parameter routing; implemented `AuthController` (`POST /auth/register`, `/auth/login`, `/auth/refresh` with single-use SHA-256 token rotation, and `/auth/logout` revocation) using `PASSWORD_BCRYPT` (`FR-001`–`FR-006`, `NFR-004`); implemented `MeController` (`GET /me`, `FR-012`); and added `backend/database/seed_admin.php` for out-of-app Admin provisioning (`FR-007`).
+- **Local Guide Categories & Places CRUDS API** (`8f2b16a`): Built `CategoryController` (`GET /categories` with dynamically calculated `place_count`, `FR-024`), `PlaceController` (`GET /places` with case-insensitive `q`, `category_id`, and `price_level` AND filtering, `GET /places/{id}`, and Admin-only `POST`/`PATCH`/`DELETE /places`, `FR-025`–`FR-030`), and the initial `seed_places.sql` script.
+- **Server-Side Gemini AI API, Full 17-Route Wiring & Automated Tests** (`d7b87ae`): Implemented `GeminiClient` (HTTPS Gemini API calls with fixed SRS `FR-014` system prompt, 30-second timeout, `502`/`504` error handling, and zero PII/key leakage) and `AiController` (`POST /ai/ask`, `GET/PATCH/DELETE /ai/history` enforcing per-student `user_id` ownership, `FR-010`, `FR-013`–`FR-020`); wired all 17 SRS Section 6.4 routes in `App.php`; and verified all endpoints with automated `smoke_test.php` and `features_test.php` test suites.
+
 ## Screenshots
 
 Register
