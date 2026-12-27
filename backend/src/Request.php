@@ -5,11 +5,25 @@ class Request
 {
     public function __construct(
         public readonly string $method,
-        public readonly string $path,      // path after /api/v1, e.g. /auth/login
-        public readonly array $headers,    // lower-case names
+        public readonly string $path,       // path after /api/v1, e.g. /auth/login
+        public readonly array $headers,     // lower-case header names
         public readonly string $rawBody,
-        public readonly array $query = []
+        public readonly array $query = [],  // query string params (?q=...&topic=...)
+        public readonly array $params = []  // path params extracted by router (e.g. ['id' => '5'])
     ) {
+    }
+
+    /** Returns a copy of this Request with matched route parameters attached. */
+    public function withParams(array $params): self
+    {
+        return new self(
+            $this->method,
+            $this->path,
+            $this->headers,
+            $this->rawBody,
+            $this->query,
+            $params
+        );
     }
 
     public static function fromGlobals(): self
