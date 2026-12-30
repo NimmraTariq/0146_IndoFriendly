@@ -10,7 +10,6 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -25,7 +24,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -37,16 +35,22 @@ import androidx.navigation.navArgument
 import com.example.indofriendly.data.AppContainer
 import com.example.indofriendly.ui.screens.AssistantScreen
 import com.example.indofriendly.ui.screens.ExportedFilesScreen
+import com.example.indofriendly.ui.screens.GuideScreen
 import com.example.indofriendly.ui.screens.HistoryDetailScreen
 import com.example.indofriendly.ui.screens.HistoryScreen
 import com.example.indofriendly.ui.screens.LoginScreen
+import com.example.indofriendly.ui.screens.PlaceDetailScreen
+import com.example.indofriendly.ui.screens.PlaceFormScreen
 import com.example.indofriendly.ui.screens.ProfileScreen
 import com.example.indofriendly.ui.screens.RegisterScreen
 import com.example.indofriendly.viewmodel.AssistantViewModel
 import com.example.indofriendly.viewmodel.AuthViewModel
 import com.example.indofriendly.viewmodel.ExportedFilesViewModel
+import com.example.indofriendly.viewmodel.GuideViewModel
 import com.example.indofriendly.viewmodel.HistoryDetailViewModel
 import com.example.indofriendly.viewmodel.HistoryViewModel
+import com.example.indofriendly.viewmodel.PlaceDetailViewModel
+import com.example.indofriendly.viewmodel.PlaceFormViewModel
 import com.example.indofriendly.viewmodel.ProfileViewModel
 import com.example.indofriendly.viewmodel.SessionState
 import com.example.indofriendly.viewmodel.SessionViewModel
@@ -244,7 +248,30 @@ fun AppNavHost(container: AppContainer) {
                     )
                 }
                 composable(Screen.Guide.route) {
-                    TabPlaceholder("Local Guide", "Coming in Milestone 6")
+                    val guideVm: GuideViewModel = viewModel(
+                        factory = GuideViewModel.factory(container.guideRepository)
+                    )
+                    GuideScreen(
+                        viewModel = guideVm,
+                        isAdmin = false,
+                        onPlaceClick = { id ->
+                            navController.navigate(Screen.StudentPlaceDetail.createRoute(id))
+                        }
+                    )
+                }
+                composable(
+                    route = Screen.StudentPlaceDetail.route,
+                    arguments = listOf(navArgument("id") { type = NavType.IntType })
+                ) { entry ->
+                    val placeId = entry.arguments?.getInt("id") ?: return@composable
+                    val detailVm: PlaceDetailViewModel = viewModel(
+                        factory = PlaceDetailViewModel.factory(placeId, container.guideRepository)
+                    )
+                    PlaceDetailScreen(
+                        viewModel = detailVm,
+                        isAdmin = false,
+                        onBack = { navController.popBackStack() }
+                    )
                 }
                 composable(Screen.StudentProfile.route) {
                     val profileVm: ProfileViewModel = viewModel(
@@ -254,13 +281,70 @@ fun AppNavHost(container: AppContainer) {
                 }
             }
 
-            // ---------- ADMIN Main Graph (FR-011) ----------
+            // ---------- ADMIN Main Graph (FR-011, UC-06, UC-07) ----------
             navigation(
                 route = Screen.AdminGraph.route,
                 startDestination = Screen.AdminPlaces.route
             ) {
                 composable(Screen.AdminPlaces.route) {
-                    TabPlaceholder("Manage Places (Admin)", "Coming in Milestone 6")
+                    val guideVm: GuideViewModel = viewModel(
+                        factory = GuideViewModel.factory(container.guideRepository)
+                    )
+                    GuideScreen(
+                        viewModel = guideVm,
+                        isAdmin = true,
+                        onPlaceClick = { id ->
+                            navController.navigate(Screen.AdminPlaceDetail.createRoute(id))
+                        },
+                        onAddPlace = {
+                            navController.navigate(Screen.AdminPlaceAdd.route)
+                        },
+                        onEditPlace = { id ->
+                            navController.navigate(Screen.AdminPlaceEdit.createRoute(id))
+                        }
+                    )
+                }
+                composable(
+                    route = Screen.AdminPlaceDetail.route,
+                    arguments = listOf(navArgument("id") { type = NavType.IntType })
+                ) { entry ->
+                    val placeId = entry.arguments?.getInt("id") ?: return@composable
+                    val detailVm: PlaceDetailViewModel = viewModel(
+                        factory = PlaceDetailViewModel.factory(placeId, container.guideRepository)
+                    )
+                    PlaceDetailScreen(
+                        viewModel = detailVm,
+                        isAdmin = true,
+                        onBack = { navController.popBackStack() },
+                        onEdit = { id ->
+                            navController.navigate(Screen.AdminPlaceEdit.createRoute(id))
+                        },
+                        onDeleted = { navController.popBackStack() }
+                    )
+                }
+                composable(Screen.AdminPlaceAdd.route) {
+                    val formVm: PlaceFormViewModel = viewModel(
+                        factory = PlaceFormViewModel.factory(null, container.guideRepository)
+                    )
+                    PlaceFormScreen(
+                        viewModel = formVm,
+                        onBack = { navController.popBackStack() },
+                        onSaved = { navController.popBackStack() }
+                    )
+                }
+                composable(
+                    route = Screen.AdminPlaceEdit.route,
+                    arguments = listOf(navArgument("id") { type = NavType.IntType })
+                ) { entry ->
+                    val placeId = entry.arguments?.getInt("id") ?: return@composable
+                    val formVm: PlaceFormViewModel = viewModel(
+                        factory = PlaceFormViewModel.factory(placeId, container.guideRepository)
+                    )
+                    PlaceFormScreen(
+                        viewModel = formVm,
+                        onBack = { navController.popBackStack() },
+                        onSaved = { navController.popBackStack() }
+                    )
                 }
                 composable(Screen.AdminProfile.route) {
                     val profileVm: ProfileViewModel = viewModel(
@@ -269,25 +353,6 @@ fun AppNavHost(container: AppContainer) {
                     ProfileScreen(viewModel = profileVm)
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun TabPlaceholder(title: String, subtitle: String) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        androidx.compose.foundation.layout.Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(text = title, style = MaterialTheme.typography.headlineSmall)
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
     }
 }
