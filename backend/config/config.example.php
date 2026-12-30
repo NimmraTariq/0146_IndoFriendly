@@ -13,9 +13,9 @@ return [
         'refresh_ttl' => 604800,  // 7 days
         'issuer'      => 'indofriendly',
     ],
-    'gemini' => [                 // used in a later step (UC-04)
-        'api_key' => '',
-        'model'   => '',
+    'gemini' => [                 // SRS 6.5 & Appendix C-01: keep API key on the server only
+        'api_key' => 'YOUR_GEMINI_API_KEY',
+        'model'   => 'gemini-2.5-flash',
         'timeout' => 30,
     ],
     'debug' => false,

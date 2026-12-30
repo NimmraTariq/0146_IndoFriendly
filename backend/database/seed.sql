@@ -8,4 +8,4 @@ INSERT IGNORE INTO categories (name, group_type, description) VALUES
  ('Cultural Clothing (Rent)','CLOTHING',   'Places to rent traditional or cultural clothing for events.'),
  ('Restaurants',             'RESTAURANT', 'Restaurants and food places, including cuisines from different countries.');
 -- The admin account is created by seed_admin.php (it hashes the password).
--- The initial places are added in a later step.
+-- The initial 20 places are loaded by seed_places.sql (run after seed_admin.php).
