@@ -1,148 +1,179 @@
 # IndoFriendly
 
-IndoFriendly is an Android application designed to help international
-students studying in Indonesia understand everyday Indonesian language,
-local etiquette, cultural traditions, and places offering familiar food
-and cultural products.
+IndoFriendly is an Android application designed to help international students studying in Indonesia understand everyday Indonesian language, local etiquette, cultural traditions, and local places offering affordable groceries, imported ingredients, cultural clothing, and international cuisines.
 
-This project is being developed for the Mobile Application Development
-course at Universitas Muhammadiyah Yogyakarta (UMY).
+This project is developed for the **Mobile Application Development** course at **Universitas Muhammadiyah Yogyakarta (UMY)** and strictly follows **IndoFriendly Software Requirement Specification (SRS) v0.2**.
 
-The implementation follows IndoFriendly Software Requirement
-Specification (SRS) v0.2.
+---
 
-## Project Scope
+## Project Scope & User Roles
 
-The application has two roles:
+The system supports two isolated roles (`FR-007`–`FR-012`):
 
-- STUDENT: An international student who uses the AI assistant,
-  manages personal AI history, exports history, and browses the Local Guide.
-- ADMIN: An administrator who manages places displayed in the Local Guide.
+- **International Student (`STUDENT`)**: Registers through the app, uses the AI Language & Culture Assistant, manages personal AI history (view, search, edit personal notes, delete), exports history to UTF-8 text files and reads them in-app, browses/searches the Local Guide, and views their profile.
+- **Administrator (`ADMIN`)**: Provisioned only via a server-side seed script (no in-app Admin registration or role promotion). Browses/searches the Local Guide, adds/edits/deletes places, and views their profile.
 
-## Planned Features
+---
 
-### 1. Authentication and Session Management
-- [x] Login screen UI
-- [x] Student registration screen UI
-- [x] Client-side form validation
-- [ ] Student registration through the REST API
-- [ ] Login through the REST API
-- [ ] JWT access and refresh token management
-- [ ] Logout and session expiration handling
-- [ ] Secure token storage using DataStore
+## Feature Checklist (SRS v0.2)
 
-### 2. Role-Based Access Control
-- [ ] STUDENT and ADMIN role handling
-- [ ] Role-based screen access
-- [ ] Backend authorization for protected endpoints
+### 1. Authentication & Session Management (`UC-01`–`UC-03`, `FR-001`–`FR-007`)
+- [x] Login screen UI & Register screen UI (Jetpack Compose, Material 3)
+- [x] Client-side and server-side form validation (field-level errors)
+- [x] Student registration through `POST /api/v1/auth/register` (assigns `STUDENT`, bcrypt password hash, rejects `role` field and duplicate email with `409`)
+- [x] Login through `POST /api/v1/auth/login` for `STUDENT` and `ADMIN`
+- [x] 15-minute HS256 JWT access tokens & 7-day rotating opaque refresh tokens (SHA-256 hash stored in `auth_tokens`)
+- [x] Silent token refresh via OkHttp `TokenAuthenticator` (single retry on `401`, clears session with `"Please log in again"` on refresh failure)
+- [x] Session restore on app startup using app-private Jetpack DataStore Preferences
+- [x] Logout via `POST /api/v1/auth/logout` with back stack cleared
 
-### 3. AI Language and Culture Assistant
-- [ ] Ask language and cultural questions
-- [ ] Receive AI explanations through the backend
-- [ ] Save and search personal AI history
-- [ ] Read, update notes, and delete history entries
-- [ ] Export and read history text files
+### 2. Role-Based Access Control (`FR-008`–`FR-012`)
+- [x] `STUDENT` bottom navigation: **Assistant**, **History**, **Guide**, **Profile**
+- [x] `ADMIN` bottom navigation: **Places**, **Profile**
+- [x] Profile screen loaded from `GET /api/v1/me` (Admin home country displays `"–"`)
+- [x] Backend JWT verification (`401`), role authorization (`403`), and AI history ownership enforcement (`404`)
 
-### 4. Local Guide
-- [ ] Browse and search places
-- [ ] Filter places by category
-- [ ] View place details
-- [ ] Admin create, update, and delete places
+### 3. AI Language & Culture Assistant (`UC-04`, `UC-05`, `UC-08`, `FR-013`–`FR-023`)
+- [x] Topic selector (`TRANSLATION` default, `CULTURE`) and 1–500 character question validation
+- [x] Backend-only Gemini API integration (`POST /api/v1/ai/ask`, 30s timeout, `502`/`504` handling without saving partial records)
+- [x] AI safety notice shown on every answer (`"AI-generated answer. Please double-check important information with local people."`)
+- [x] Full CRUDS for personal AI history: list newest first, search (`q`) + topic filter (`AND`), view detail, edit personal note (`PATCH /api/v1/ai/history/{id}`), delete with confirmation dialog (`DELETE /api/v1/ai/history/{id}`)
+- [x] Local UTF-8 file export to app-private `exports/IndoFriendly_AI_History_<yyyyMMdd_HHmmss>.txt` with atomic write (`"No entries to export"` / `"Export failed"`)
+- [x] In-app Exported Files list (newest first) and text viewer (`"Cannot open file"` on error)
 
-## Technology Stack
+### 4. Local Guide & Admin Place Management (`UC-06`, `UC-07`, `FR-024`–`FR-030`)
+- [x] Five seeded categories (`GET /api/v1/categories`) with dynamically calculated `place_count`
+- [x] Browse and search places (`GET /api/v1/places`, sorted by name) with combined `AND` filters: keyword `q`, `category_id`, and `price_level` (`BUDGET`, `MODERATE`, `PREMIUM`)
+- [x] Place detail screen (`GET /api/v1/places/{id}`)
+- [x] Admin-only create, edit, and delete places (`POST`, `PATCH`, `DELETE /api/v1/places/{id}`) with `FR-028` validation and delete confirmation dialogs
+- [x] Student UI hides all Admin Add/Edit/Delete controls
 
-### Android Application
-- Kotlin
-- Jetpack Compose
-- Material 3
-- MVVM architecture
-- Navigation Compose
-- ViewModel and StateFlow
-- Retrofit and OkHttp
-- DataStore (planned)
+---
 
-### Backend and Database
-- PHP REST API
-- Apache through XAMPP
-- MySQL
-- PHP PDO and prepared statements
+## Technology Stack & Architecture
 
-### AI Integration
-- Gemini API called by the PHP backend only
+### Android Client (`minSdk = 26`, Android 8.0+)
+- **UI**: Jetpack Compose & Material 3 (English UI, loading / empty / error states on every data screen)
+- **Architecture**: MVVM (`ViewModel` + `StateFlow`), Repository layer, manual DI via `AppContainer` & `IndoFriendlyApp`
+- **Navigation**: Navigation Compose (`AuthGraph`, `StudentGraph`, `AdminGraph`)
+- **Networking**: Retrofit 2 + Gson + OkHttp (`AuthInterceptor`, `TokenAuthenticator`, `HttpLoggingInterceptor` at `BASIC` level)
+- **Storage**: Jetpack DataStore Preferences (tokens + role) and app-private file storage (`exports/`) for exported text files. **Room / local SQLite is not used.**
 
-## Architecture
+### Backend & Database (Local XAMPP)
+- **Runtime**: PHP 8.x on Apache (XAMPP) with `.htaccess` URL rewriting and `Authorization` header passthrough
+- **Database**: MySQL / MariaDB (`utf8mb4`) via PHP PDO prepared statements (`users`, `auth_tokens`, `categories`, `places`, `ai_explanations`)
+- **External Service**: Google Gemini API over HTTPS called **only** from `backend/src/GeminiClient.php`
 
-The Android application follows a layered structure:
+---
 
-- UI: Jetpack Compose screens
-- ViewModel: UI state and screen logic
-- Repository: Data access and API coordination (to be implemented)
-- REST API: Authentication, authorization, validation, business logic,
-  database operations, and AI integration
-- MySQL: Persistent server-side application data
+## REST API Endpoints (`/api/v1`)
 
-The application will not use Room or a local database.
+| Group | Method | Endpoint | Access |
+| :--- | :--- | :--- | :--- |
+| Health | `GET` | `/health` | Public |
+| Auth | `POST` | `/auth/register` | Public |
+| Auth | `POST` | `/auth/login` | Public |
+| Auth | `POST` | `/auth/refresh` | Refresh token in body |
+| Auth | `POST` | `/auth/logout` | Refresh token in body |
+| Profile | `GET` | `/me` | Any authenticated role |
+| Categories | `GET` | `/categories` | Any authenticated role |
+| Places | `GET` | `/places` | Any authenticated role |
+| Places | `GET` | `/places/{id}` | Any authenticated role |
+| Places | `POST` | `/places` | `ADMIN` only |
+| Places | `PATCH` | `/places/{id}` | `ADMIN` only |
+| Places | `DELETE` | `/places/{id}` | `ADMIN` only |
+| AI | `POST` | `/ai/ask` | `STUDENT` only |
+| AI | `GET` | `/ai/history` | `STUDENT` only |
+| AI | `GET` | `/ai/history/{id}` | `STUDENT` only (owner) |
+| AI | `PATCH` | `/ai/history/{id}` | `STUDENT` only (owner) |
+| AI | `DELETE` | `/ai/history/{id}` | `STUDENT` only (owner) |
 
-## Development Progress
+---
 
-### Week 1 — Initial Android Setup
-- Created the Android Studio project and GitHub repository.
-- Configured Jetpack Compose and Material 3.
-- Added Navigation Compose.
-- Created initial login and registration screens.
-- Added authentication data models.
-- Created an AuthViewModel using StateFlow.
-- Added initial client-side form validation.
-- Added Retrofit and OkHttp dependencies.
+## Setup & Installation Guide
 
-### Current Week — SRS Alignment and Registration Improvements
-- Update the README to match SRS v0.2.
-- Remove the unsupported local-student registration role.
-- Add home-country input for student registration.
-- Improve name, email, country, and password validation.
-- Align authentication models with the SRS data fields.
-- Set the minimum Android version to API 26.
-- Test the updated registration and login screens.
+### 1. Prerequisites
+- **Android Studio** with Android SDK (API 26+ emulator or physical Android 8.0+ device)
+- **XAMPP** (Apache, PHP 8.x with `pdo_mysql` and `curl` enabled, MySQL / MariaDB)
+- Internet access on the XAMPP host computer so PHP can reach the Gemini API over HTTPS
 
-## Current Limitations
+### 2. Configure XAMPP & Apache
+1. Start **Apache** and **MySQL** in the XAMPP Control Panel.
+2. Expose the repository's `backend/` folder under XAMPP (for example by copying/linking the project into `htdocs/indofriendly` or configuring an Apache `Alias /indofriendly` with `AllowOverride All`) so that `backend/public/index.php` serves `/indofriendly/backend/public/api/v1/`.
+3. Ensure Apache `mod_rewrite` is enabled so `backend/public/.htaccess` forwards API routes and preserves the `Authorization` header.
+4. For physical-device demos on the same Wi-Fi/LAN, allow inbound traffic on Apache's port (`80`) in Windows Firewall for the Private network.
 
-- Authentication forms are UI-only.
-- Registration and login are not connected to the PHP REST API.
-- JWT access and refresh tokens are not implemented.
-- DataStore token persistence is not implemented.
-- The AI assistant, AI history, and Local Guide are not implemented yet.
-- Backend endpoints and MySQL integration are planned for later milestones.
+### 3. Import Database Schema & Seed Data
+Run the SQL and PHP scripts in this exact order:
 
-## Setup
+```powershell
+# 1. Create database and 5 tables (utf8mb4)
+mysql -u root < backend/database/schema.sql
 
-1. Clone or download this repository.
-2. Open the project in Android Studio.
-3. Allow Gradle sync to finish.
-4. Start an Android emulator running API 26 or newer, or connect a
-   compatible Android device.
-5. Run the `app` configuration.
+# 2. Seed the 5 fixed categories (idempotent)
+mysql -u root < backend/database/seed.sql
 
-The current Android screens do not require a running PHP server because
-authentication has not been connected yet.
+# 3. Create the initial ADMIN account (hashes password with bcrypt)
+php backend/database/seed_admin.php admin@indofriendly.local "AdminPass123" "IndoFriendly Admin"
 
-## Security Notes
+# 4. Seed the 20 Yogyakarta-area places (idempotent; requires an ADMIN account)
+mysql -u root < backend/database/seed_places.sql
+```
 
-- Real passwords must never be stored in plain text.
-- The backend must hash passwords using PHP password_hash().
-- JWT secrets and Gemini API keys must remain in server-side configuration.
-- The Android application must communicate with Gemini through the backend,
-  not directly using a secret API key.
+*(You can also import `schema.sql`, `seed.sql`, and `seed_places.sql` via phpMyAdmin, running `seed_admin.php` from the terminal before `seed_places.sql`.)*
+
+### 4. Configure Server Secrets (`backend/config/config.php`)
+1. Copy `backend/config/config.example.php` to `backend/config/config.php`.
+2. Edit `backend/config/config.php` (this file is listed in `.gitignore` and must **never** be committed):
+   - `db`: verify MySQL `dsn`, `user`, and `pass`
+   - `jwt.secret`: replace with a random string of at least 32 characters
+   - `gemini.api_key`: add your server-side Gemini API key
+   - `gemini.model`: set the Gemini model name (e.g., `gemini-2.5-flash`)
+3. Verify the API is running: open `http://localhost/indofriendly/backend/public/api/v1/health` in a browser (`{"success":true,"message":"OK",...}`).
+
+### 5. Run Automated Tests
+```powershell
+# Backend tests (in-memory SQLite PDO, no live Gemini quota used)
+php backend/tests/smoke_test.php
+php backend/tests/features_test.php
+
+# Android unit tests & debug APK build
+./gradlew :app:testDebugUnitTest :app:assembleDebug
+```
+
+### 6. Build & Run the Android App
+1. Open the project in Android Studio and let Gradle sync finish.
+2. Check `app/src/main/java/com/example/indofriendly/data/remote/ApiConfig.kt`:
+   - **Android Emulator**: keep `http://10.0.2.2/indofriendly/backend/public/api/v1/`
+   - **Physical Android device on same Wi-Fi/LAN**: replace `10.0.2.2` with your PC's LAN IPv4 address (for example `http://192.168.1.10/indofriendly/backend/public/api/v1/`). Keep the trailing `/`.
+3. Start an Android 8.0+ (API 26+) emulator or connect your device and run the `app` configuration.
+
+---
+
+## Test Accounts
+
+- **Admin (`ADMIN`)**: Use the email and password you passed to `backend/database/seed_admin.php` (for example `admin@indofriendly.local` / `AdminPass123`). Admin accounts cannot be created in the app (`FR-007`).
+- **International Student (`STUDENT`)**: Open the **Register** screen in the app and create any student account (name, unique email, home country, password with 8+ chars including at least 1 letter and 1 digit).
+
+---
+
+## Security & Scope Notes
+
+- Passwords are stored using PHP `password_hash()` (`PASSWORD_BCRYPT`) and are never logged or returned (`NFR-004`).
+- All SQL queries use PDO prepared statements (`NFR-006`).
+- `backend/config/config.php` is gitignored and lives outside `backend/public/` (`NFR-007`).
+- Only the question text and topic are sent to Gemini; student name and email are never sent (`NFR-010`).
+- Local HTTP cleartext traffic is enabled via `network_security_config.xml` strictly for the local XAMPP demonstration (`Section 6.7`).
+- Features explicitly excluded by SRS Section 6.9 (Room/offline DB, category CRUD, buddy chat, maps/GPS, image uploads, admin registration, direct Android-to-Gemini calls, cloud deployment) are intentionally omitted.
+
+---
 
 ## Repository
 
 https://github.com/NimmraTariq/0146_IndoFriendly
 
-## Project Documentation
-
-The Software Requirement Specification is IndoFriendly SRS v0.2.
-The implementation and this README should remain consistent with it.
-
 ## Screenshots
+
 Register
 ![register.jpg](screenshots/register.jpg)
 
