@@ -19,6 +19,12 @@ sealed class Screen(val route: String) {
     data object Guide : Screen("guide")
     data object StudentProfile : Screen("student_profile")
 
+    // STUDENT detail & export screens (UC-05, UC-08)
+    data object HistoryDetail : Screen("history_detail/{id}") {
+        fun createRoute(id: Int) = "history_detail/$id"
+    }
+    data object ExportedFiles : Screen("exported_files")
+
     // ADMIN bottom navigation tabs (FR-011)
     data object AdminPlaces : Screen("admin_places")
     data object AdminProfile : Screen("admin_profile")

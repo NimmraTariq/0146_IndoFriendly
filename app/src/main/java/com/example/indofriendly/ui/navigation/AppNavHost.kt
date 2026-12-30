@@ -27,18 +27,26 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.indofriendly.data.AppContainer
 import com.example.indofriendly.ui.screens.AssistantScreen
+import com.example.indofriendly.ui.screens.ExportedFilesScreen
+import com.example.indofriendly.ui.screens.HistoryDetailScreen
+import com.example.indofriendly.ui.screens.HistoryScreen
 import com.example.indofriendly.ui.screens.LoginScreen
 import com.example.indofriendly.ui.screens.ProfileScreen
 import com.example.indofriendly.ui.screens.RegisterScreen
 import com.example.indofriendly.viewmodel.AssistantViewModel
 import com.example.indofriendly.viewmodel.AuthViewModel
+import com.example.indofriendly.viewmodel.ExportedFilesViewModel
+import com.example.indofriendly.viewmodel.HistoryDetailViewModel
+import com.example.indofriendly.viewmodel.HistoryViewModel
 import com.example.indofriendly.viewmodel.ProfileViewModel
 import com.example.indofriendly.viewmodel.SessionState
 import com.example.indofriendly.viewmodel.SessionViewModel
@@ -195,7 +203,45 @@ fun AppNavHost(container: AppContainer) {
                     AssistantScreen(viewModel = assistantVm)
                 }
                 composable(Screen.History.route) {
-                    TabPlaceholder("AI History", "Coming in Milestone 5")
+                    val historyVm: HistoryViewModel = viewModel(
+                        factory = HistoryViewModel.factory(
+                            container.aiRepository,
+                            container.authRepository,
+                            container.historyFileStorage
+                        )
+                    )
+                    HistoryScreen(
+                        viewModel = historyVm,
+                        onEntryClick = { id ->
+                            navController.navigate(Screen.HistoryDetail.createRoute(id))
+                        },
+                        onOpenExportedFiles = {
+                            navController.navigate(Screen.ExportedFiles.route)
+                        }
+                    )
+                }
+                composable(
+                    route = Screen.HistoryDetail.route,
+                    arguments = listOf(navArgument("id") { type = NavType.IntType })
+                ) { entry ->
+                    val entryId = entry.arguments?.getInt("id") ?: return@composable
+                    val detailVm: HistoryDetailViewModel = viewModel(
+                        factory = HistoryDetailViewModel.factory(entryId, container.aiRepository)
+                    )
+                    HistoryDetailScreen(
+                        viewModel = detailVm,
+                        onBack = { navController.popBackStack() },
+                        onDeleted = { navController.popBackStack() }
+                    )
+                }
+                composable(Screen.ExportedFiles.route) {
+                    val filesVm: ExportedFilesViewModel = viewModel(
+                        factory = ExportedFilesViewModel.factory(container.historyFileStorage)
+                    )
+                    ExportedFilesScreen(
+                        viewModel = filesVm,
+                        onBack = { navController.popBackStack() }
+                    )
                 }
                 composable(Screen.Guide.route) {
                     TabPlaceholder("Local Guide", "Coming in Milestone 6")
