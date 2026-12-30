@@ -37,4 +37,24 @@ object Validators {
     /** Mirrors FR-019 and AiController::update() (0 to 500 chars after trimming). */
     fun personalNote(value: String): String? =
         if (value.trim().length > 500) "Personal note must be up to 500 characters" else null
+
+    /** Mirrors FR-028 / FR-029 and PlaceController::validate(). */
+    fun placeName(value: String): String? =
+        if (value.trim().length !in 3..150) "Name must be 3 to 150 characters" else null
+
+    fun placeAddress(value: String): String? {
+        val len = value.trim().length
+        return if (len == 0 || len > 255) "Address is required (up to 255 characters)" else null
+    }
+
+    fun placeArea(value: String): String? {
+        val len = value.trim().length
+        return if (len == 0 || len > 100) "Area is required (up to 100 characters)" else null
+    }
+
+    fun placeDescription(value: String): String? =
+        if (value.trim().isEmpty()) "Description is required" else null
+
+    fun optionalMaxLength(value: String, max: Int): String? =
+        if (value.trim().length > max) "Up to $max characters" else null
 }

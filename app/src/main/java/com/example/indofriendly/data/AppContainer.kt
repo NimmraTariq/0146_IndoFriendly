@@ -10,6 +10,7 @@ import com.example.indofriendly.data.remote.AuthRefreshApi
 import com.example.indofriendly.data.remote.TokenAuthenticator
 import com.example.indofriendly.data.repository.AiRepository
 import com.example.indofriendly.data.repository.AuthRepository
+import com.example.indofriendly.data.repository.GuideRepository
 import com.google.gson.Gson
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -66,4 +67,5 @@ class AppContainer(context: Context) {
 
     val authRepository: AuthRepository = AuthRepository(apiService, sessionStore, gson)
     val aiRepository: AiRepository = AiRepository(apiService, gson)
+    val guideRepository: GuideRepository = GuideRepository(apiService, gson)
 }

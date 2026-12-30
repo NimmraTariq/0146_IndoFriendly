@@ -54,4 +54,25 @@ class ValidatorsTest {
         assertNull(Validators.personalNote("n".repeat(500)))
         assertNotNull(Validators.personalNote("n".repeat(501)))
     }
+
+    @Test fun placeValidators_matchFr028Limits() {
+        assertNotNull(Validators.placeName("ab"))
+        assertNull(Validators.placeName("Pasar Kampus"))
+        assertNotNull(Validators.placeName("p".repeat(151)))
+
+        assertNotNull(Validators.placeAddress("   "))
+        assertNull(Validators.placeAddress("Jl. Malioboro No. 1"))
+        assertNotNull(Validators.placeAddress("a".repeat(256)))
+
+        assertNotNull(Validators.placeArea(""))
+        assertNull(Validators.placeArea("Sleman"))
+        assertNotNull(Validators.placeArea("a".repeat(101)))
+
+        assertNotNull(Validators.placeDescription(" "))
+        assertNull(Validators.placeDescription("Fresh groceries near campus"))
+
+        assertNull(Validators.optionalMaxLength("", 50))
+        assertNull(Validators.optionalMaxLength("spicy", 50))
+        assertNotNull(Validators.optionalMaxLength("s".repeat(51), 50))
+    }
 }
