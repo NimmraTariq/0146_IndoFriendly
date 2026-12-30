@@ -33,9 +33,11 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import com.example.indofriendly.data.AppContainer
+import com.example.indofriendly.ui.screens.AssistantScreen
 import com.example.indofriendly.ui.screens.LoginScreen
 import com.example.indofriendly.ui.screens.ProfileScreen
 import com.example.indofriendly.ui.screens.RegisterScreen
+import com.example.indofriendly.viewmodel.AssistantViewModel
 import com.example.indofriendly.viewmodel.AuthViewModel
 import com.example.indofriendly.viewmodel.ProfileViewModel
 import com.example.indofriendly.viewmodel.SessionState
@@ -187,7 +189,10 @@ fun AppNavHost(container: AppContainer) {
                 startDestination = Screen.Assistant.route
             ) {
                 composable(Screen.Assistant.route) {
-                    TabPlaceholder("AI Language & Culture Assistant", "Coming in Milestone 4")
+                    val assistantVm: AssistantViewModel = viewModel(
+                        factory = AssistantViewModel.factory(container.aiRepository)
+                    )
+                    AssistantScreen(viewModel = assistantVm)
                 }
                 composable(Screen.History.route) {
                     TabPlaceholder("AI History", "Coming in Milestone 5")
