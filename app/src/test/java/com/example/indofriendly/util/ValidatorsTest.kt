@@ -47,4 +47,11 @@ class ValidatorsTest {
         assertNull(Validators.aiQuestion("a".repeat(500)))
         assertNotNull(Validators.aiQuestion("a".repeat(501)))
     }
+
+    @Test fun personalNote_allowsEmptyAndUpTo500Chars() {
+        assertNull(Validators.personalNote(""))
+        assertNull(Validators.personalNote("Use with close friends"))
+        assertNull(Validators.personalNote("n".repeat(500)))
+        assertNotNull(Validators.personalNote("n".repeat(501)))
+    }
 }

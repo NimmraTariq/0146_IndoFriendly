@@ -1,6 +1,7 @@
 package com.example.indofriendly.data
 
 import android.content.Context
+import com.example.indofriendly.data.local.HistoryFileStorage
 import com.example.indofriendly.data.local.SessionStore
 import com.example.indofriendly.data.remote.ApiConfig
 import com.example.indofriendly.data.remote.ApiService
@@ -24,6 +25,7 @@ class AppContainer(context: Context) {
 
     val gson: Gson = Gson()
     val sessionStore: SessionStore = SessionStore(context.applicationContext)
+    val historyFileStorage: HistoryFileStorage = HistoryFileStorage(context.applicationContext.filesDir)
 
     // BASIC level logs URL + status code only, never passwords or Bearer tokens (NFR-004)
     private val logger = HttpLoggingInterceptor().apply {

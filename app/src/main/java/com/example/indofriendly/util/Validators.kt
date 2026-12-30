@@ -33,4 +33,8 @@ object Validators {
     /** Mirrors FR-013 and AiController::ask() (1 to 500 chars after trimming). */
     fun aiQuestion(value: String): String? =
         if (value.trim().length !in 1..500) "Question must be 1 to 500 characters" else null
+
+    /** Mirrors FR-019 and AiController::update() (0 to 500 chars after trimming). */
+    fun personalNote(value: String): String? =
+        if (value.trim().length > 500) "Personal note must be up to 500 characters" else null
 }
