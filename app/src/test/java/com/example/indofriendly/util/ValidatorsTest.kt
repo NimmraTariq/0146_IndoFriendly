@@ -39,4 +39,12 @@ class ValidatorsTest {
         assertNotNull(Validators.confirmPassword("Secret123", "Secret124"))
         assertNull(Validators.confirmPassword("Secret123", "Secret123"))
     }
+
+    @Test fun aiQuestion_checksTrimmedLength() {
+        assertNotNull(Validators.aiQuestion(""))
+        assertNotNull(Validators.aiQuestion("   "))
+        assertNull(Validators.aiQuestion("How do I say thank you casually?"))
+        assertNull(Validators.aiQuestion("a".repeat(500)))
+        assertNotNull(Validators.aiQuestion("a".repeat(501)))
+    }
 }

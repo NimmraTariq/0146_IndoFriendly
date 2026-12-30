@@ -29,4 +29,8 @@ object Validators {
 
     fun confirmPassword(password: String, confirm: String): String? =
         if (confirm != password) "Passwords do not match" else null
+
+    /** Mirrors FR-013 and AiController::ask() (1 to 500 chars after trimming). */
+    fun aiQuestion(value: String): String? =
+        if (value.trim().length !in 1..500) "Question must be 1 to 500 characters" else null
 }
