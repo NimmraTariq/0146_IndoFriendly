@@ -7,43 +7,64 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.indofriendly.viewmodel.AuthViewModel
 
+/**
+ * Public STUDENT registration screen (FR-001, FR-007, SRS 4.1).
+ * No role selector is shown; the backend always assigns STUDENT.
+ */
 @Composable
 fun RegisterScreen(
+    viewModel: AuthViewModel,
     onNavigateToLogin: () -> Unit,
-    viewModel: AuthViewModel = viewModel()
+    onRegisterSuccess: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsState()
+    var showPassword by remember { mutableStateOf(false) }
+
+    LaunchedEffect(state.registerSuccess) {
+        if (state.registerSuccess) {
+            viewModel.clearRegisterSuccess()
+            onRegisterSuccess()
+        }
+    }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .systemBarsPadding()
             .verticalScroll(rememberScrollState())
             .padding(24.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = "Create account",
+            text = "Create Account",
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold
         )
@@ -58,6 +79,7 @@ fun RegisterScreen(
             onValueChange = viewModel::onFullNameChange,
             label = { Text("Full name") },
             singleLine = true,
+            enabled = !state.isLoading,
             isError = state.fullNameError != null,
             supportingText = { state.fullNameError?.let { Text(it) } },
             modifier = Modifier.fillMaxWidth()
@@ -69,6 +91,7 @@ fun RegisterScreen(
             onValueChange = viewModel::onEmailChange,
             label = { Text("Email") },
             singleLine = true,
+            enabled = !state.isLoading,
             isError = state.emailError != null,
             supportingText = { state.emailError?.let { Text(it) } },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
@@ -81,6 +104,7 @@ fun RegisterScreen(
             onValueChange = viewModel::onHomeCountryChange,
             label = { Text("Home country") },
             singleLine = true,
+            enabled = !state.isLoading,
             isError = state.homeCountryError != null,
             supportingText = { state.homeCountryError?.let { Text(it) } },
             modifier = Modifier.fillMaxWidth()
@@ -92,10 +116,20 @@ fun RegisterScreen(
             onValueChange = viewModel::onPasswordChange,
             label = { Text("Password") },
             singleLine = true,
+            enabled = !state.isLoading,
             isError = state.passwordError != null,
             supportingText = { state.passwordError?.let { Text(it) } },
-            visualTransformation = PasswordVisualTransformation(),
+            visualTransformation = if (showPassword) VisualTransformation.None
+            else PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            trailingIcon = {
+                TextButton(
+                    onClick = { showPassword = !showPassword },
+                    enabled = !state.isLoading
+                ) {
+                    Text(if (showPassword) "Hide" else "Show")
+                }
+            },
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(8.dp))
@@ -105,9 +139,11 @@ fun RegisterScreen(
             onValueChange = viewModel::onConfirmPasswordChange,
             label = { Text("Confirm password") },
             singleLine = true,
+            enabled = !state.isLoading,
             isError = state.confirmPasswordError != null,
             supportingText = { state.confirmPasswordError?.let { Text(it) } },
-            visualTransformation = PasswordVisualTransformation(),
+            visualTransformation = if (showPassword) VisualTransformation.None
+            else PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             modifier = Modifier.fillMaxWidth()
         )
@@ -115,19 +151,31 @@ fun RegisterScreen(
 
         Button(
             onClick = viewModel::submitRegister,
+            enabled = !state.isLoading,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Register")
+            if (state.isLoading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(20.dp),
+                    strokeWidth = 2.dp,
+                    color = MaterialTheme.colorScheme.onPrimary
+                )
+            } else {
+                Text("Create Account")
+            }
         }
 
-        state.message?.let {
+        state.errorMessage?.let {
             Spacer(Modifier.height(12.dp))
-            Text(text = it, color = MaterialTheme.colorScheme.primary)
+            Text(text = it, color = MaterialTheme.colorScheme.error)
         }
 
         Spacer(Modifier.height(8.dp))
-        TextButton(onClick = onNavigateToLogin) {
-            Text("Already have an account? Log in")
+        TextButton(
+            onClick = onNavigateToLogin,
+            enabled = !state.isLoading
+        ) {
+            Text("Already have an account? Login")
         }
     }
 }
