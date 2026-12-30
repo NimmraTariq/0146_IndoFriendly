@@ -209,6 +209,14 @@ Below is the weekly development timeline of **IndoFriendly**, reconstructed dire
 - **Local Guide Categories & Places CRUDS API** (`8f2b16a`): Built `CategoryController` (`GET /categories` with dynamically calculated `place_count`, `FR-024`), `PlaceController` (`GET /places` with case-insensitive `q`, `category_id`, and `price_level` AND filtering, `GET /places/{id}`, and Admin-only `POST`/`PATCH`/`DELETE /places`, `FR-025`–`FR-030`), and the initial `seed_places.sql` script.
 - **Server-Side Gemini AI API, Full 17-Route Wiring & Automated Tests** (`d7b87ae`): Implemented `GeminiClient` (HTTPS Gemini API calls with fixed SRS `FR-014` system prompt, 30-second timeout, `502`/`504` error handling, and zero PII/key leakage) and `AiController` (`POST /ai/ask`, `GET/PATCH/DELETE /ai/history` enforcing per-student `user_id` ownership, `FR-010`, `FR-013`–`FR-020`); wired all 17 SRS Section 6.4 routes in `App.php`; and verified all endpoints with automated `smoke_test.php` and `features_test.php` test suites.
 
+### 📅 Week 8 (28 Dec – 30 Dec 2026)
+- **Android DataStore, Retrofit & Silent Token Refresh** (`033c517`, `c3b0f03`, `3742ecb`): Added Jetpack DataStore Preferences, SRS `@SerializedName` DTOs, `SessionStore`, Retrofit `ApiService` (all 17 endpoints), `AuthInterceptor`, and single-retry `TokenAuthenticator`.
+- **End-to-End Auth, Role Navigation & Profile** (`b6939a8`, `da7ce7d`, `7451e74`): Added `AuthRepository`, connected `AuthViewModel` to the REST API, added `SessionViewModel`, `ProfileViewModel`, `ProfileScreen`, startup session restore, and separate `STUDENT` vs `ADMIN` navigation graphs (`UC-01`–`UC-03`).
+- **AI Language & Culture Assistant** (`82b9c29`, `1839a33`): Added AI question validation, `AiRepository`, `AssistantViewModel`, and `AssistantScreen` with `TRANSLATION`/`CULTURE` selector and AI disclaimer notice (`UC-04`).
+- **AI History CRUDS & Local UTF-8 Export** (`aa1e6b9`, `47d98b8`, `02c3ff0`): Added personal-note validation, atomic `HistoryFileStorage` in app-private `exports/`, `HistoryViewModel`, `HistoryDetailViewModel`, `ExportedFilesViewModel`, and History, History Detail, and Exported Files screens (`UC-05`, `UC-08`).
+- **Local Guide Browse/Search & Admin Place Management** (`ca1da0e`, `fa90683`, `8ad61af`): Added `FR-028` place validators, `GuideRepository`, `GuideViewModel`, `PlaceDetailViewModel`, `PlaceFormViewModel`, and Guide, Place Detail, and Admin Place Form screens with delete confirmations (`UC-06`, `UC-07`).
+- **Yogyakarta Seed Data & Final Documentation** (`c249e0c`, `a4b1386`): Replaced sample places with 20 idempotent Yogyakarta-area places in `seed_places.sql`, updated `config.example.php`, and finalized `README.md` with the SRS v0.2 setup guide, REST API table, and completed feature checklist.
+
 ## Screenshots
 
 Register
